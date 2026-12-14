@@ -23,6 +23,10 @@ import { verifyConstituencyAssignment } from "@/app/actions/constituencies";
 import { nationalAgentPost } from "@/lib/constituency-data";
 import { titleCaseStateName } from "@/lib/inec-states";
 import { normalizePhone } from "@/lib/otp/termii";
+import {
+  AGENT_REGISTRATION_CLOSED,
+  AGENT_REGISTRATION_CLOSED_MESSAGE,
+} from "@/lib/agent-registration-status";
 
 export type AgentRegistrationResult =
   | { ok: true }
@@ -54,6 +58,9 @@ async function withServerCode(loc: LocationPick, level: AgentLevel): Promise<Loc
 }
 
 export async function submitAgentRegistration(raw: unknown): Promise<AgentRegistrationResult> {
+  if (AGENT_REGISTRATION_CLOSED) {
+    return { ok: false, error: AGENT_REGISTRATION_CLOSED_MESSAGE };
+  }
   const parsed = agentRegistrationSchema.safeParse(raw);
   if (!parsed.success) {
     const fieldErrors = zodFieldErrors(parsed.error);

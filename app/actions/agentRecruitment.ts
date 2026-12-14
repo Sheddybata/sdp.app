@@ -32,6 +32,10 @@ import {
   type AgentNamedRecruitmentCode,
 } from "@/lib/db/agent-named-recruitment";
 import { findInecState } from "@/lib/inec-states";
+import {
+  AGENT_REGISTRATION_CLOSED,
+  AGENT_REGISTRATION_CLOSED_MESSAGE,
+} from "@/lib/agent-registration-status";
 
 export type VerifyAroResult =
   | { ok: true; kind: "aro"; officerNumber: number; label: string }
@@ -53,6 +57,9 @@ export type VerifyAroResult =
 
 /** Public: unlock agent apply with ARO, named (e.g. governor), or state recruitment code. */
 export async function verifyAgentRecruitmentCode(code: string): Promise<VerifyAroResult> {
+  if (AGENT_REGISTRATION_CLOSED) {
+    return { ok: false, error: AGENT_REGISTRATION_CLOSED_MESSAGE };
+  }
   if (typeof code !== "string" || !code.trim()) {
     return { ok: false, error: "Enter the recruitment code from your Agent Registration Officer." };
   }

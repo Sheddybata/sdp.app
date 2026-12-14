@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { AgentRegistrationClosed } from "@/components/agent-registration/AgentRegistrationClosed";
 import { AgentRegistrationWizard } from "@/components/agent-registration/AgentRegistrationWizard";
+import { AGENT_REGISTRATION_CLOSED } from "@/lib/agent-registration-status";
 
-const title = "Register as an SDP Agent";
-const description =
-  "Apply to serve as an SDP election agent. Enter your recruitment code to begin registration.";
+const title = AGENT_REGISTRATION_CLOSED
+  ? "SDP Agent Registration Closed"
+  : "Register as an SDP Agent";
+const description = AGENT_REGISTRATION_CLOSED
+  ? "SDP election agent registration has officially closed. Thank you to everyone who applied."
+  : "Apply to serve as an SDP election agent. Enter your recruitment code to begin registration.";
 
 export const metadata: Metadata = {
   title,
@@ -32,5 +37,8 @@ export const metadata: Metadata = {
 };
 
 export default function AgentApplyPage() {
+  if (AGENT_REGISTRATION_CLOSED) {
+    return <AgentRegistrationClosed />;
+  }
   return <AgentRegistrationWizard />;
 }
